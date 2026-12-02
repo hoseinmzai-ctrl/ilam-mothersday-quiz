@@ -30,6 +30,33 @@
     return fa((m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s);
   }
 
+  // ترتیب تصادفی سؤال‌ها برای هر شرکت‌کننده (ترتیب گزینه‌ها تغییر نمی‌کند)
+  function randInt(n) {
+    if (window.crypto && crypto.getRandomValues) {
+      var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+      do { crypto.getRandomValues(a); } while (a[0] >= lim);
+      return a[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+  function shuffledOrder(n) {
+    var o = []; for (var i = 0; i < n; i++) o.push(i);
+    for (var j = n - 1; j > 0; j--) { var k = randInt(j + 1), t = o[j]; o[j] = o[k]; o[k] = t; }
+    return o;
+  }
+  function validOrder(o) {
+    if (!Array.isArray(o) || o.length !== N) return false;
+    var seen = {}; for (var i = 0; i < N; i++) { if (typeof o[i] !== "number" || o[i] < 0 || o[i] >= N || seen[o[i]]) return false; seen[o[i]] = 1; }
+    return true;
+  }
+  function qIndex(pos) { return state && validOrder(state.order) ? state.order[pos] : pos; }
+  // تبدیل آرایهٔ «به ترتیب نمایش» به «ترتیب اصلی سؤال‌ها» برای ارسال به سرور
+  function toOriginal(arr) {
+    var out = new Array(N);
+    for (var p = 0; p < N; p++) out[qIndex(p)] = arr[p];
+    return out;
+  }
+
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
   function load() {
     try {
@@ -126,7 +153,7 @@
         state = {
           v: 1, code: code, firstName: first, token: res.token,
           startedAt: now, totalDeadline: now + TOTAL_MS,
-          idx: 0, shownAt: now, phase: "quiz",
+          idx: 0, shownAt: now, phase: "quiz", order: shuffledOrder(N),
           answers: new Array(N).fill(null), times: new Array(N).fill(null), result: null
         };
         save();
@@ -164,7 +191,7 @@
   }
 
   function renderQuestion() {
-    var i = state.idx, item = QS[i];
+    var i = state.idx, item = QS[qIndex(i)];
     advancing = false;
     $("q-num").textContent = fa(i + 1);
     $("progress-bar").style.width = (i / N * 100) + "%";
@@ -269,7 +296,7 @@
   function submit() {
     show("screen-submit");
     $("submit-error").hidden = true;
-    api.call({ action: "submit", code: state.code, token: state.token, answers: state.answers, times: state.times }).then(function (res) {
+    api.call({ action: "submit", code: state.code, token: state.token, answers: toOriginal(state.answers), times: toOriginal(state.times) }).then(function (res) {
       if (res && res.ok) {
         state.phase = "done";
         state.result = { score: res.score, total: res.total, review: res.review || null, note: res.note || "" };
