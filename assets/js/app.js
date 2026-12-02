@@ -15,6 +15,7 @@
   var state = null;
   var ticker = null;
   var advancing = false;
+  var boardTimer = null;
 
   /* ---------- ابزارها ---------- */
   function fa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); }
@@ -61,6 +62,7 @@
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (s && s.v === 1 && s.phase === "done" && s.result) return s; // نتیجهٔ ثبت‌شده پس از بارگذاری مجدد هم نمایش داده شود
       if (s && s.v === 1 && Array.isArray(s.answers) && s.answers.length === N) return s;
     } catch (e) { /* ignore */ }
     return null;
@@ -346,6 +348,12 @@
     } else { box.hidden = true; }
 
     loadBoard();
+    if (!boardTimer) {
+      // به‌روزرسانی خودکار جدول تا قرعه‌کشی و رتبهٔ نهایی بی‌درنگ دیده شود
+      boardTimer = setInterval(function () {
+        if (!document.hidden && !$("screen-result").hidden && !$("btn-board-refresh").disabled) loadBoard();
+      }, 30000);
+    }
 
     if (!$("btn-new")) {
       var b = document.createElement("button");
@@ -367,17 +375,32 @@
     api.call({ action: "leaderboard", code: state && state.code, token: state && state.token }).then(function (res) {
       btn.disabled = false;
       if (!res || !res.ok || !Array.isArray(res.board)) { status.textContent = "دریافت جدول نتایج ممکن نشد. دوباره تلاش کنید."; return; }
-      status.textContent = "تعداد شرکت‌کنندگان تا این لحظه: " + fa(res.count) + " نفر";
+      status.textContent = res.drawn
+        ? "رتبه‌بندی نهایی (پس از قرعه‌کشی) · " + fa(res.count) + " نفر"
+        : "تعداد شرکت‌کنندگان تا این لحظه: " + fa(res.count) + " نفر";
       var me = res.me || null, marked = false;
       if (me) {
-        $("my-rank").textContent = "رتبهٔ شما: " + fa(me.rank) + " از " + fa(me.count) + " نفر";
+        $("my-rank").textContent = (res.drawn ? "رتبهٔ نهایی شما: " : "رتبهٔ شما: ") + fa(me.rank) + " از " + fa(me.count) + " نفر";
         $("my-rank").hidden = false;
       }
+      var note = document.querySelector("#board .board__note");
+      if (note) note.textContent = res.drawn
+        ? "قرعه‌کشی انجام شده است؛ جایگاه افراد هم‌امتیاز با قرعه تعیین شده و با برچسب «با قرعه» مشخص است."
+        : "در صورت تساوی امتیاز، جایگاه نهایی با قرعه‌کشی تعیین و در همین جدول اعلام می‌شود. این جدول خودکار به‌روز می‌شود.";
       body.innerHTML = "";
       res.board.forEach(function (b) {
         var tr = document.createElement("tr");
         if (me && !marked && b.rank === me.rank && b.score === me.score && b.name === me.name) { tr.className = "is-me"; marked = true; }
-        [fa(b.rank), b.name, fa(b.score)].forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+        [fa(b.rank), b.name, fa(b.score)].forEach(function (v, k) {
+          var td = document.createElement("td"); td.textContent = v;
+          if (k === 1 && (b.drawn || b.tie)) {
+            var tag = document.createElement("span");
+            tag.className = "tag " + (b.drawn ? "tag--draw" : "tag--tie");
+            tag.textContent = b.drawn ? "با قرعه" : "هم‌امتیاز";
+            td.appendChild(tag);
+          }
+          tr.appendChild(td);
+        });
         body.appendChild(tr);
       });
       if (!res.board.length) {
