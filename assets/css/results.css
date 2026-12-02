@@ -1,0 +1,46 @@
+.shell--wide { max-width: 860px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 6px; }
+.stat {
+  background: var(--blue-soft); border-radius: 16px; padding: 12px 6px;
+  display: flex; flex-direction: column; align-items: center; line-height: 1.5;
+}
+.stat b { font-size: 26px; color: var(--blue); }
+.stat span { font-size: 12.5px; color: var(--muted); }
+
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 8px; align-items: end; }
+.podium__item {
+  border-radius: 18px; padding: 14px 8px 12px; text-align: center; line-height: 1.6;
+  border: 1px solid var(--line); background: #fffdf9;
+}
+.podium__medal {
+  width: 42px; height: 42px; margin: 0 auto 6px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-size: 18px;
+}
+.podium__names { color: var(--navy); font-size: 14.5px; word-break: break-word; }
+.podium__score { color: var(--muted); font-size: 13px; }
+.podium__item--1 { background: linear-gradient(180deg, #fff6e0, #fffdf9); border-color: #ecd49a; padding-top: 22px; }
+.podium__item--1 .podium__medal { background: linear-gradient(135deg, #d9a93b, #b98a3e); }
+.podium__item--2 .podium__medal { background: linear-gradient(135deg, #a9b3c4, #7d889c); }
+.podium__item--3 .podium__medal { background: linear-gradient(135deg, #cf8a5c, #a8643b); }
+
+.toolbar { display: flex; gap: 10px; margin: 16px 0 4px; }
+.search {
+  flex: 1; font: inherit; font-size: 15px; color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 14px; padding: 9px 14px; background: #fffdf9; outline: none;
+}
+.search:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(31,67,160,.12); }
+.btn--sm { font-size: 15px; padding: 9px 16px; border-radius: 14px; }
+.updated { margin: 4px 0 10px; font-size: 13px; }
+
+.board__wrap--tall { max-height: 62vh; }
+.board__table tr.top-1 td { background: #fff6e0; }
+.board__table tr.top-2 td { background: #f3f5f9; }
+.board__table tr.top-3 td { background: #fbefe7; }
+.board__table tr.is-hit td { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+@media (max-width: 560px) {
+  .stat b { font-size: 21px; }
+  .podium { gap: 6px; }
+  .podium__names { font-size: 13px; }
+}
