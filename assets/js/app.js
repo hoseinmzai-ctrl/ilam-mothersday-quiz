@@ -273,7 +273,7 @@
       if (res && res.ok) {
         state.phase = "done";
         state.result = { score: res.score, total: res.total, review: res.review || null, note: res.note || "" };
-        delete state.token; delete state.code; // پس از ثبت موفق، شناسه‌ها روی دستگاه نگهداری نمی‌شوند
+        // کد و token فقط روی همین دستگاه می‌مانند تا جایگاه شخص در جدول نتایج نمایش داده شود
         state.answers = []; state.times = [];
         save();
         showResult();
@@ -318,6 +318,8 @@
       box.hidden = false;
     } else { box.hidden = true; }
 
+    loadBoard();
+
     if (!$("btn-new")) {
       var b = document.createElement("button");
       b.id = "btn-new"; b.type = "button"; b.className = "btn"; b.style.marginTop = "16px";
@@ -330,10 +332,41 @@
     }
   }
 
+  /* ---------- جدول نتایج ---------- */
+  function loadBoard() {
+    var btn = $("btn-board-refresh"), status = $("board-status"), body = $("board-body");
+    btn.disabled = true;
+    status.textContent = "در حال دریافت جدول نتایج…";
+    api.call({ action: "leaderboard", code: state && state.code, token: state && state.token }).then(function (res) {
+      btn.disabled = false;
+      if (!res || !res.ok || !Array.isArray(res.board)) { status.textContent = "دریافت جدول نتایج ممکن نشد. دوباره تلاش کنید."; return; }
+      status.textContent = "تعداد شرکت‌کنندگان تا این لحظه: " + fa(res.count) + " نفر";
+      var me = res.me || null, marked = false;
+      if (me) {
+        $("my-rank").textContent = "رتبهٔ شما: " + fa(me.rank) + " از " + fa(me.count) + " نفر";
+        $("my-rank").hidden = false;
+      }
+      body.innerHTML = "";
+      res.board.forEach(function (b) {
+        var tr = document.createElement("tr");
+        if (me && !marked && b.rank === me.rank && b.score === me.score && b.name === me.name) { tr.className = "is-me"; marked = true; }
+        [fa(b.rank), b.name, fa(b.score)].forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+        body.appendChild(tr);
+      });
+      if (!res.board.length) {
+        var tr = document.createElement("tr"), td = document.createElement("td");
+        td.colSpan = 3; td.textContent = "هنوز نتیجه‌ای ثبت نشده است."; tr.appendChild(td); body.appendChild(tr);
+      }
+      var mine = body.querySelector(".is-me");
+      if (mine) mine.scrollIntoView({ block: "nearest" });
+    }, function () { btn.disabled = false; status.textContent = ERR.NETWORK; });
+  }
+
   /* ---------- آغاز ---------- */
   document.addEventListener("DOMContentLoaded", function () {
     if (N !== 30) { message("خطا در بارگذاری سؤال‌ها", "لطفاً صفحه را دوباره بارگذاری کنید."); return; }
     $("btn-retry").addEventListener("click", function () { retries = 0; submit(); });
+    $("btn-board-refresh").addEventListener("click", loadBoard);
     state = load();
     if (state && state.phase === "quiz") { startQuiz(); return; }
     if (state && state.phase === "submit") { guardNavigation(); submit(); return; }
