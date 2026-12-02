@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#16306e">
+  <title>مسابقهٔ کتاب‌خوانی فاطمه، فاطمه است | روز مادر | منطقه ایلام</title>
+  <link rel="preload" href="assets/fonts/IRANSans_Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <header class="brand">
+    <img class="brand__logo" src="assets/img/logo.webp" alt="نشان شرکت ملی پخش فرآورده‌های نفتی ایران" width="1254" height="1254">
+    <div class="brand__text">
+      <span class="brand__org">شرکت ملی پخش فرآورده‌های نفتی ایران</span>
+      <span class="brand__region">منطقه ایلام · روابط عمومی</span>
+    </div>
+  </header>
+
+  <main id="app" class="shell">
+
+    <!-- صفحهٔ آغاز و ثبت‌نام -->
+    <section id="screen-intro" class="card screen" hidden>
+      <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+      <p class="eyebrow">به مناسبت روز مادر</p>
+      <h1 class="title">مسابقهٔ کتاب‌خوانی<br><span class="title__book">«فاطمه، فاطمه است»</span></h1>
+      <p class="subtitle">اثر دکتر علی شریعتی</p>
+      <p id="event-time" class="event-time" hidden></p>
+
+      <ul class="rules">
+        <li><b>۳۰</b><span>سؤال چهارگزینه‌ای</span></li>
+        <li><b>۴۵</b><span>ثانیه برای هر سؤال</span></li>
+        <li><b>۲۵</b><span>دقیقه سقف کل زمان</span></li>
+      </ul>
+      <p class="hint">هر سؤال در یک صفحه نمایش داده می‌شود. با انتخاب گزینه، پاسخ ثبت و قفل می‌شود و سؤال بعد خودکار می‌آید. بازگشت به سؤال قبلی ممکن نیست و آزمون فقط یک بار قابل انجام است.</p>
+
+      <div id="backend-status" class="notice notice--warn" hidden></div>
+
+      <form id="register-form" class="form" novalidate autocomplete="off">
+        <div class="field">
+          <label for="f-first">نام</label>
+          <input id="f-first" name="firstName" type="text" maxlength="40" required autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label for="f-last">نام خانوادگی</label>
+          <input id="f-last" name="lastName" type="text" maxlength="40" required autocomplete="family-name">
+        </div>
+        <div class="field field--wide">
+          <label for="f-code">کد ملی</label>
+          <input id="f-code" name="code" type="text" inputmode="numeric" maxlength="20" required dir="ltr" autocomplete="off">
+        </div>
+
+        <div class="privacy field--wide">
+          <p>نام، نام خانوادگی و کد شرکت در آزمون فقط برای ثبت و پیگیری نتایج این مسابقه استفاده می‌شوند و در رتبه‌بندی عمومی نمایش داده نمی‌شوند.</p>
+          <label class="check"><input id="f-consent" type="checkbox" required> <span>متوجه شدم و موافقم.</span></label>
+        </div>
+
+        <p id="form-error" class="form-error field--wide" role="alert" hidden></p>
+        <button id="btn-start" class="btn btn--primary field--wide" type="submit">شروع آزمون</button>
+      </form>
+    </section>
+
+    <!-- صفحهٔ سؤال -->
+    <section id="screen-quiz" class="card screen screen--quiz" hidden>
+      <div class="quiz-top">
+        <div class="counter"><span>سؤال</span> <b id="q-num">۱</b> <span>از</span> <b id="q-total">۳۰</b></div>
+        <div class="timer" id="timer" role="timer" aria-live="off">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="timer__track" cx="22" cy="22" r="19"/><circle id="timer-ring" class="timer__ring" cx="22" cy="22" r="19"/></svg>
+          <span id="timer-text">۴۵</span>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="progress-bar" class="progress__bar"></div></div>
+      <div class="quiz-meta">
+        <span id="answer-status" class="status status--wait">در انتظار پاسخ</span>
+        <span class="total-left">زمان کل باقی‌مانده: <b id="total-left">۲۵:۰۰</b></span>
+      </div>
+
+      <h2 id="q-text" class="question" tabindex="-1"></h2>
+      <div id="options" class="options" role="radiogroup" aria-labelledby="q-text"></div>
+    </section>
+
+    <!-- در حال ثبت -->
+    <section id="screen-submit" class="card screen center" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 class="title title--sm">در حال ثبت نهایی پاسخ‌ها…</h2>
+      <p class="hint">لطفاً صفحه را نبندید.</p>
+      <div id="submit-error" class="notice notice--warn" hidden>
+        <p id="submit-error-text"></p>
+        <button id="btn-retry" class="btn btn--primary" type="button">تلاش دوباره برای ثبت</button>
+      </div>
+    </section>
+
+    <!-- نتیجه -->
+    <section id="screen-result" class="card screen center" hidden>
+      <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+      <p class="eyebrow" id="result-name"></p>
+      <h2 class="title title--sm">پاسخ‌های شما با موفقیت ثبت شد</h2>
+      <div class="score">
+        <span class="score__value" id="score-value">۰</span>
+        <span class="score__total">از <b id="score-total">۳۰</b></span>
+      </div>
+      <p class="hint" id="result-note"></p>
+      <div id="review" class="review" hidden></div>
+      <p class="thanks">روز مادر بر همهٔ مادران و بانوان گرامی مبارک باد.</p>
+    </section>
+
+    <!-- پیام کلی / خطا -->
+    <section id="screen-message" class="card screen center" hidden>
+      <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+      <h2 class="title title--sm" id="msg-title"></h2>
+      <p class="hint" id="msg-text"></p>
+    </section>
+
+  </main>
+
+  <footer class="foot">روابط عمومی شرکت ملی پخش فرآورده‌های نفتی ایران — منطقه ایلام</footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/questions.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
