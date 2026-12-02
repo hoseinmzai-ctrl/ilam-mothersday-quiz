@@ -76,19 +76,36 @@
     }
   }
 
+  var PASS_KEY = "fatima_results_pass";
+  var password = "";
+  try { password = sessionStorage.getItem(PASS_KEY) || ""; } catch (e) { password = ""; }
+
+  function showLogin(msg) {
+    password = "";
+    try { sessionStorage.removeItem(PASS_KEY); } catch (e) { /* ignore */ }
+    $("results").hidden = true; $("login").hidden = false;
+    $("login-error").textContent = msg || ""; $("login-error").hidden = !msg;
+    $("btn-login").disabled = false; $("btn-login").textContent = "ورود";
+    $("password").value = ""; $("password").focus();
+  }
+
   function load() {
-    if (busy) return;
+    if (busy || !password) return;
     if (!api.available()) { $("updated").textContent = "اتصال به محل ثبت نتایج تنظیم نشده است."; return; }
     busy = true; $("btn-refresh").disabled = true;
-    api.call({ action: "leaderboard" }).then(function (res) {
+    api.call({ action: "adminBoard", password: password }).then(function (res) {
       busy = false; $("btn-refresh").disabled = false;
+      if (res && res.error === "BAD_PASSWORD") { showLogin("رمز نادرست است."); return; }
       if (!res || !res.ok || !Array.isArray(res.board)) { $("updated").textContent = "دریافت نتایج ممکن نشد؛ دوباره تلاش می‌شود."; return; }
+      try { sessionStorage.setItem(PASS_KEY, password); } catch (e) { /* ignore */ }
+      $("login").hidden = true; $("results").hidden = false;
       board = res.board;
       renderStats(); renderPodium(); renderRows();
       var t = new Date();
       $("updated").textContent = "آخرین به‌روزرسانی: " + fa(t.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(/[۰-۹]/g, function (d) { return d; }));
     }, function () {
       busy = false; $("btn-refresh").disabled = false;
+      if (!$("login").hidden) { $("btn-login").disabled = false; $("btn-login").textContent = "ورود"; $("login-error").textContent = "ارتباط با سرور برقرار نشد."; $("login-error").hidden = false; return; }
       $("updated").textContent = "ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کنید. دوباره تلاش می‌شود.";
     });
   }
@@ -96,7 +113,18 @@
   document.addEventListener("DOMContentLoaded", function () {
     $("btn-refresh").addEventListener("click", load);
     $("search").addEventListener("input", renderRows);
-    load();
+    $("btn-logout").addEventListener("click", function () { board = []; $("rows").innerHTML = ""; showLogin(""); });
+    $("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var p = $("password").value;
+      if (!p) return;
+      password = p;
+      $("login-error").hidden = true;
+      $("btn-login").disabled = true; $("btn-login").textContent = "در حال بررسی…";
+      load();
+    });
+    if (password) { $("login").hidden = true; $("results").hidden = false; load(); }
+    else $("password").focus();
     setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   });
