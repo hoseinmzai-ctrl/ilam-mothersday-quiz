@@ -39,6 +39,17 @@
 .board__table tr.top-3 td { background: #fbefe7; }
 .board__table tr.is-hit td { outline: 2px solid var(--blue); outline-offset: -2px; }
 
+.login { max-width: 460px; margin: 0 auto; }
+.login__form { display: flex; gap: 10px; margin-top: 14px; }
+.login__form .btn { padding: 10px 22px; }
+#results { position: relative; }
+.logout {
+  position: absolute; top: 16px; left: 16px; font: inherit; font-size: 13px;
+  background: none; border: 1px solid var(--line); color: var(--muted);
+  border-radius: 10px; padding: 4px 12px; cursor: pointer;
+}
+.logout:hover { color: var(--flame); border-color: var(--flame); }
+
 @media (max-width: 560px) {
   .stat b { font-size: 21px; }
   .podium { gap: 6px; }
