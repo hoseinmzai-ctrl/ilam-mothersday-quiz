@@ -217,6 +217,30 @@ body {
 .review__q { color: var(--navy); }
 .review__a { color: var(--muted); font-size: 13px; }
 
+.btn--soft { background: var(--blue-soft); color: var(--navy); }
+.btn--soft:hover { transform: translateY(-1px); }
+
+.my-rank {
+  display: inline-block; margin: 6px auto 0; padding: 6px 18px; border-radius: 99px;
+  background: var(--gold-soft); color: #6d4e14; font-size: 17px;
+}
+
+.board { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.board__title { margin: 0 0 4px; color: var(--navy); font-size: 18px; }
+.board__status { margin: 0 0 10px; }
+.board__wrap { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+.board__table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.board__table th {
+  position: sticky; top: 0; background: var(--blue-soft); color: var(--navy);
+  padding: 10px 12px; text-align: right; font-weight: 700;
+}
+.board__table th:first-child, .board__table td:first-child,
+.board__table th:last-child, .board__table td:last-child { text-align: center; width: 64px; }
+.board__table td { padding: 9px 12px; border-top: 1px solid var(--line); text-align: right; }
+.board__table tr:nth-child(even) td { background: #fffcf7; }
+.board__table tr.is-me td { background: var(--gold-soft); color: #5a3f0e; }
+.board__note { font-size: 13px; margin: 10px 0 12px; }
+
 .foot { margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center; }
 
 @media (max-width: 560px) {
