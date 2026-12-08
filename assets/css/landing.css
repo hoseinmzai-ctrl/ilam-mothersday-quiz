@@ -1,0 +1,213 @@
+/* ===== تجربهٔ اسکرولی سه‌بعدی (روی style.css) =====
+   رنگ‌ها از نشان رسمی: آبی نفتی/سرمه‌ای پایه، استخوانی برای تنفس، قرمز سازمانی برای تأکید محدود، طلایی بسیار ظریف. */
+:root {
+  --ink-navy: #0d1b45;
+  --navy-2: #132a66;
+  --logo-blue: #1e3c96;
+  --logo-red: #e3241b;
+  --bone: #f6f1e7;
+  --gold-line: rgba(201, 163, 90, .55);
+  --text-body: Tahoma, "Segoe UI", system-ui, sans-serif; /* متن‌های بلند با وزن عادی و خوانا */
+  --p: 0; --in: 0;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  display: block; padding: 0; min-height: 100vh;
+  background: var(--ink-navy); color: #fff;
+}
+body.mode-app { background: var(--bone); color: var(--ink); }
+.bg-pattern { display: none; }
+
+/* ---------- پس‌زمینهٔ عمقی ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; transition: opacity .6s ease; }
+.backdrop__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.backdrop__glow { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; }
+.backdrop__glow--a { width: 60vmax; height: 60vmax; top: -25vmax; right: -15vmax; background: radial-gradient(circle, #2a4fb8 0%, transparent 65%); }
+.backdrop__glow--b { width: 45vmax; height: 45vmax; bottom: -20vmax; left: -12vmax; background: radial-gradient(circle, rgba(227,36,27,.45) 0%, transparent 65%); }
+body.mode-app .backdrop { opacity: 0; visibility: hidden; }
+
+/* ---------- نوار بالا ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(13, 27, 69, .72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.topbar__in { max-width: 1120px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 12px; }
+.topbar__brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar__logo { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: 50%; background: #fff; }
+.topbar__text { display: flex; flex-direction: column; line-height: 1.5; min-width: 0; }
+.topbar__org { font-size: 13.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar__region { font-size: 12px; color: #ffb4ab; }
+.topbar__cta {
+  margin-inline-start: auto; flex: none; color: #fff; text-decoration: none; font-size: 14px;
+  background: var(--logo-red); border-radius: 12px; padding: 9px 16px; min-height: 44px; display: inline-flex; align-items: center;
+  box-shadow: 0 8px 22px -10px rgba(227,36,27,.9); transition: transform .2s, opacity .3s;
+}
+.topbar__cta:hover { transform: translateY(-1px); }
+.topbar__cta.is-hidden { opacity: 0; pointer-events: none; }
+body.mode-app .topbar { background: var(--ink-navy); }
+body.mode-app .topbar__cta { display: none; }
+
+/* ---------- فصل‌ها ---------- */
+#landing { position: relative; z-index: 1; }
+body.mode-app #landing { display: none; }
+.chapter { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 90px 20px; perspective: 1100px; overflow: hidden; }
+.chapter__in { position: relative; z-index: 2; width: 100%; max-width: 980px; }
+/* لایهٔ تیرهٔ نرم پشت متن تا خطوط نور هرگز خوانایی را کم نکنند */
+.chapter__in::before, .hero::before {
+  content: ""; position: absolute; inset: -40px -60px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(13,27,69,.82), rgba(13,27,69,.45) 60%, transparent);
+}
+.chapter__title, .chapter__text, .hero__title, .hero__unit, .hero__lead { text-shadow: 0 2px 14px rgba(13,27,69,.85); }
+.chapter__in--split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.kicker { margin: 0 0 6px; color: #ffb4ab; font-size: 14px; letter-spacing: 0; }
+.chapter__title { margin: 0 0 12px; font-size: clamp(26px, 4.4vw, 44px); line-height: 1.5; color: #fff; }
+.chapter__text { margin: 0; max-width: 620px; font-family: var(--text-body); font-weight: 400; font-size: clamp(16px, 2vw, 19px); line-height: 2.1; color: #d6def3; }
+.chapter__note { margin: 14px 0 0; font-family: var(--text-body); font-weight: 400; font-size: 13px; color: #8f9cc4; }
+
+/* ورود عناصر با عمق؛ --in از اسکریپت (۰ تا ۱) */
+.reveal {
+  --k: clamp(0, calc(var(--in) * 1.6 - var(--d, 0)), 1);
+  opacity: var(--k);
+  transform: translate3d(0, calc((1 - var(--k)) * 48px), calc((1 - var(--k)) * -160px)) rotateX(calc((1 - var(--k)) * 14deg));
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+/* ---------- ۱. قهرمان ---------- */
+.chapter--hero { padding-top: 40px; }
+.hero {
+  position: relative; z-index: 2; text-align: center; max-width: 760px;
+  transform: translate3d(0, calc(var(--p) * -70px), 0) scale(calc(1 - max(var(--p), 0) * .08));
+  opacity: calc(1 - max(var(--p), 0) * 1.3);
+}
+.hero__logo {
+  width: clamp(110px, 18vw, 150px); aspect-ratio: 1; margin: 0 auto 18px; border-radius: 50%;
+  background: #fff; padding: 0; overflow: hidden;
+  box-shadow: 0 0 0 6px rgba(255,255,255,.08), 0 24px 60px -20px rgba(0,0,0,.6), 0 0 80px rgba(42,79,184,.45);
+}
+.hero__logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.hero__unit { margin: 0 0 14px; color: #c3cde8; font-size: clamp(13px, 1.8vw, 15px); }
+.pill-mother {
+  display: inline-block; padding: 4px 16px; border-radius: 99px; font-size: 14px;
+  color: #ffe2dc; background: rgba(227,36,27,.18); border: 1px solid rgba(255,140,125,.45);
+}
+.hero__title { margin: 14px 0 6px; font-size: clamp(28px, 5.4vw, 54px); line-height: 1.5; }
+.hero__title span { display: block; color: #fff; background: linear-gradient(90deg, #ffffff, #ffd9a8 60%, #ffffff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero__lead { margin: 0 0 26px; color: #c3cde8; font-family: var(--text-body); font-weight: 400; font-size: 17px; }
+.cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 30px;
+  border-radius: 16px; font-size: 17px; color: #fff; text-decoration: none; background: var(--logo-red);
+  box-shadow: 0 16px 34px -14px rgba(227,36,27,.95), inset 0 1px 0 rgba(255,255,255,.25); transition: transform .2s, box-shadow .2s;
+}
+.cta:hover { transform: translateY(-2px); text-decoration: none; }
+.cta:focus-visible, .topbar__cta:focus-visible { outline: 3px solid #ffd9a8; outline-offset: 3px; }
+.cta--ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.35); box-shadow: none; margin-top: 22px; }
+.scroll-hint { display: block; width: 26px; height: 42px; margin: 34px auto 0; border: 2px solid rgba(255,255,255,.4); border-radius: 14px; position: relative; }
+.scroll-hint i { position: absolute; top: 8px; left: 50%; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: hint 1.8s ease-in-out infinite; }
+@keyframes hint { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+
+/* قطرهٔ انتزاعی سوخت و حلقه‌های نور */
+.hero-decor { position: absolute; inset: 0; z-index: 1; transform-style: preserve-3d; }
+.depth { position: absolute; transform: translate3d(0, calc(var(--p) * var(--depth) * 260px), 0); }
+.drop {
+  left: 8%; top: 22%; width: clamp(70px, 10vw, 130px); aspect-ratio: 1; border-radius: 0 50% 50% 50%;
+  transform: translate3d(0, calc(var(--p) * var(--depth) * 260px), 0) rotate(-135deg) rotateX(calc(var(--p) * 30deg));
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.55), rgba(74,116,230,.55) 35%, rgba(19,42,102,.2) 70%);
+  box-shadow: 0 0 60px rgba(74,116,230,.35); opacity: .75;
+}
+.drop i { position: absolute; inset: 18%; border-radius: inherit; border: 1px solid rgba(255,255,255,.35); }
+.ring { right: 6%; top: 16%; width: clamp(140px, 22vw, 280px); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--gold-line); opacity: .7;
+  transform: translate3d(0, calc(var(--p) * var(--depth) * 260px), 0) rotateX(64deg) rotateZ(calc(var(--p) * 60deg)); }
+.ring--sm { right: 14%; top: 64%; width: clamp(70px, 10vw, 130px); border-color: rgba(255,140,125,.5); }
+
+/* ---------- ۲. دربارهٔ مسابقه ---------- */
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; transform-style: preserve-3d; }
+.fact3d {
+  border-radius: 22px; padding: 26px 12px; text-align: center; line-height: 1.6;
+  background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+}
+.fact3d b { display: block; font-size: clamp(36px, 6vw, 56px); color: #fff; }
+.fact3d span { font-size: 14px; color: #c3cde8; }
+
+/* ---------- ۳. ایلام ---------- */
+.chapter--ilam { align-items: flex-start; padding-top: 18vh; }
+.mountains { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62%; z-index: 1; }
+.mt { transform: translate3d(0, calc(var(--p) * var(--speed) * 1px), 0); }
+.mt--1 { fill: #1b3683; opacity: .55; }
+.mt--2 { fill: #152c6f; opacity: .8; }
+.mt--3 { fill: #0f2157; }
+.topo path { fill: none; stroke: var(--gold-line); stroke-width: 1; opacity: .5; transform: translate3d(0, calc(var(--p) * -60px), 0); }
+
+/* ---------- ۴. کتاب ---------- */
+.book-stage { position: relative; height: 360px; perspective: 1000px; display: grid; place-items: center; }
+.rosette { position: absolute; width: 330px; height: 330px; color: var(--gold-line); opacity: .8; transform: rotate(calc(var(--p) * 50deg)); }
+.book {
+  position: relative; width: 280px; height: 190px; transform-style: preserve-3d;
+  transform: rotateX(calc(58deg - var(--in) * 28deg)) rotateZ(calc(-8deg + var(--in) * 8deg)) translateZ(0);
+}
+.book__page {
+  position: absolute; top: 0; width: 50%; height: 100%; padding: 22px 18px; display: flex; flex-direction: column; gap: 12px;
+  background: linear-gradient(180deg, #fffaf0, #f1e7d4); box-shadow: inset 0 0 30px rgba(185,138,62,.18);
+  backface-visibility: hidden;
+}
+.book__page i { display: block; height: 3px; border-radius: 2px; background: rgba(19,42,102,.18); }
+.book__page i:nth-child(3n) { width: 70%; }
+.book__page--right { right: 0; border-radius: 4px 10px 10px 4px; }
+.book__page--left {
+  left: 0; border-radius: 10px 4px 4px 10px; transform-origin: 100% 50%;
+  transform: rotateY(calc((1 - var(--in)) * -165deg));
+}
+.book__glow { position: absolute; inset: -40px; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255,217,168,.45), transparent 65%); transform: translateZ(-30px); opacity: var(--in); }
+
+/* ---------- ثبت‌نام و آزمون (آرام و خوانا) ---------- */
+#app { position: relative; z-index: 2; margin: 0 auto; padding: 0 16px 20px; max-width: 760px; }
+body.mode-landing #app { padding-top: 40px; padding-bottom: 60px; }
+.anchor { display: block; position: relative; top: -90px; visibility: hidden; }
+#screen-intro { color: var(--ink); }
+.card { color: var(--ink); }
+.card::before { background: linear-gradient(90deg, var(--logo-blue), var(--logo-red) 55%, #c9a35a); }
+.hint, .privacy p, .notice, .board__note { font-family: var(--text-body); font-weight: 400; }
+.foot { position: relative; z-index: 2; display: block; text-align: center; padding: 20px 16px 30px; margin: 0; color: #8f9cc4; }
+body.mode-app .foot { color: var(--muted); }
+body.mode-app #app { padding-top: 24px; }
+body.mode-app::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 220px; z-index: 0;
+  background: linear-gradient(180deg, var(--ink-navy), var(--navy-2) 60%, transparent);
+}
+/* در حین پاسخ‌دادن هیچ جلوهٔ اضافه‌ای نیست */
+body.mode-app .card { animation: none; }
+
+/* ---------- موبایل ---------- */
+@media (max-width: 760px) {
+  .chapter { min-height: auto; padding: 80px 18px; }
+  .chapter--hero { min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); }
+  .chapter__in--split { grid-template-columns: 1fr; gap: 10px; }
+  .book-stage { height: 260px; }
+  .rosette { width: 240px; height: 240px; }
+  .book { width: 220px; height: 150px; }
+  .facts { gap: 10px; }
+  .fact3d { padding: 18px 6px; border-radius: 16px; }
+  .fact3d span { font-size: 12.5px; }
+  .ring--sm { display: none; }
+  .topbar__org { font-size: 12px; }
+  .topbar__cta { padding: 8px 12px; font-size: 13px; }
+  .chapter--ilam { padding-top: 90px; min-height: 80vh; }
+}
+@media (max-width: 420px) {
+  .topbar__text { display: none; }
+}
+
+/* ---------- کاهش حرکت ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { --k: 1; transform: none; opacity: 1; }
+  .hero, .depth, .drop, .ring, .mt, .topo path, .rosette { transform: none !important; opacity: 1; }
+  .book { transform: rotateX(30deg); }
+  .book__page--left { transform: none; }
+  .book__glow { opacity: 1; }
+  .scroll-hint i { animation: none; }
+}
+body.no-motion .reveal { --k: 1; transform: none; opacity: 1; }
