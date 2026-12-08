@@ -73,7 +73,11 @@
     ["screen-intro", "screen-quiz", "screen-submit", "screen-result", "screen-message"].forEach(function (s) {
       $(s).hidden = s !== id;
     });
-    window.scrollTo(0, 0);
+    // حالت صفحه: در صفحهٔ آغاز، فصل‌های اسکرولی نمایش داده می‌شوند؛ در آزمون و نتیجه، صفحه آرام و بدون جلوه است
+    var landing = id === "screen-intro";
+    document.body.classList.toggle("mode-landing", landing);
+    document.body.classList.toggle("mode-app", !landing);
+    if (!landing) window.scrollTo(0, 0);
   }
   function message(title, text) { $("msg-title").textContent = title; $("msg-text").textContent = text; show("screen-message"); }
 
